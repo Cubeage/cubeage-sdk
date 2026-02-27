@@ -1,0 +1,32 @@
+{
+  "lockfileVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "cubeage-sdk",
+    },
+    "packages/sdk-core": {
+      "name": "@cubeage/sdk-core",
+      "version": "0.1.0",
+      "devDependencies": {
+        "typescript": "^5.4.0",
+      },
+    },
+    "packages/sdk-web": {
+      "name": "@cubeage/sdk-web",
+      "version": "0.1.0",
+      "dependencies": {
+        "@cubeage/sdk-core": "workspace:*",
+      },
+      "devDependencies": {
+        "typescript": "^5.4.0",
+      },
+    },
+  },
+  "packages": {
+    "@cubeage/sdk-core": ["@cubeage/sdk-core@workspace:packages/sdk-core"],
+
+    "@cubeage/sdk-web": ["@cubeage/sdk-web@workspace:packages/sdk-web"],
+
+    "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
+  }
+}
