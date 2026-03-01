@@ -1,7 +1,7 @@
 {
   "name": "@cubeage/sdk-core",
   "version": "0.1.0",
-  "description": "Cubeage SDK core — shared types, interfaces, constants, and HTTP client",
+  "description": "Cubeage SDK core — shared types, storage, HTTP client with offline queue and event batching",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -9,6 +9,7 @@
   "exports": {
     ".": {
       "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
       "types": "./dist/index.d.ts"
     }
   },
@@ -18,7 +19,7 @@
     "typecheck": "tsc --project tsconfig.json --noEmit",
     "lint": "echo 'No linter configured yet'"
   },
-  "keywords": ["cubeage", "sdk", "game", "analytics", "iap"],
+  "keywords": ["cubeage", "sdk", "game", "analytics", "iap", "attribution"],
   "license": "MIT",
   "devDependencies": {
     "typescript": "^5.4.0"

@@ -1,2 +1,2 @@
-export { CubeageWebSDK, type CubeageWebConfig } from './CubeageWebSDK';
-export * from '@cubeage/sdk-core';
+export { CubeageSDK, createSDK } from './CubeageWebSDK';
+export type * from './CubeageWebSDK';

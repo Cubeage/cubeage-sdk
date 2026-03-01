@@ -1,5 +1,5 @@
 /** Default Cubeage Platform API base URL (production) */
-export const DEFAULT_BACKEND_URL = 'https://api.cubeage.com';
+export const DEFAULT_BACKEND_URL = 'https://cubeage.com';
 
 /** SDK version — keep in sync with package.json */
 export const SDK_VERSION = '0.1.0';
