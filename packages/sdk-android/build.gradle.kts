@@ -1,22 +1,20 @@
-// Cubeage Android SDK — placeholder build script
-// Full implementation coming soon.
-
 plugins {
-    id("com.android.library") version "8.2.0"
-    id("org.jetbrains.kotlin.android") version "1.9.22"
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.serialization")
     `maven-publish`
 }
 
 group = "com.cubeage"
-version = "0.1.0"
+version = "1.0.0"
 
 android {
     namespace = "com.cubeage.sdk"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
-        minSdk = 21
-        targetSdk = 34
+        minSdk = 23  // Android 6.0+
+        targetSdk = 35
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -37,9 +35,15 @@ android {
 }
 
 dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    // Optional: Google Play Advertising ID (GAID for Singular attribution)
+    compileOnly("com.google.android.gms:play-services-ads-identifier:18.1.0")
+
+    // Optional: Google Play Billing (for IAP)
+    compileOnly("com.android.billingclient:billing-ktx:7.0.0")
 }
 
 publishing {
@@ -47,7 +51,7 @@ publishing {
         create<MavenPublication>("release") {
             groupId = "com.cubeage"
             artifactId = "sdk-android"
-            version = "0.1.0"
+            version = "1.0.0"
         }
     }
 }
