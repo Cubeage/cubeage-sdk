@@ -66,7 +66,7 @@ export class CubeageSDK {
       ...options,
     } as RequiredOptions;
 
-    this.storage = createStorage();
+    this.storage = this.options.storage ?? createStorage();
 
     // Resolve deviceId: option override → persisted → generate new
     const persistedDevice = this.storage.get(STORAGE_DEVICE_ID);

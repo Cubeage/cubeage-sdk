@@ -25,6 +25,11 @@ export interface CubeageSDKOptions {
   /** Max events before immediate flush (default: 20) */
   maxQueueSize?: number;
   debug?: boolean;
+  /**
+   * Custom storage adapter. If not provided, auto-detected (localStorage → MemoryStorage).
+   * Inject platform-specific storage here (e.g. CocosStorage for Cocos native builds).
+   */
+  storage?: import('./storage').SDKStorage;
 }
 
 export interface PlayerInfo {
