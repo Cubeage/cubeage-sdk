@@ -262,7 +262,8 @@ public class CubeageSDK : MonoBehaviour
         string receipt,
         Action<bool> callback)
     {
-        var payload = "{\"platform\":" + JsonString(_platform) +
+        var payload = "{\"gameId\":" + gameId +
+                      ",\"platform\":" + JsonString(_platform) +
                       ",\"productId\":" + JsonString(productId) +
                       ",\"transactionId\":" + JsonString(transactionId) +
                       ",\"receipt\":" + JsonString(receipt) + "}";
