@@ -1,43 +1,85 @@
-# Console Integration Guide (Xbox / PlayStation)
+# Console Integration Guide (Xbox / PlayStation / Switch)
 
-> **Status:** Planned — platform wrappers not yet implemented.
+> **Recommendation:** For console platforms, use the **Unity SDK** — `sdk-unity` (C#).  
+> See [`docs/integration-unity.md`](./integration-unity.md) for the full guide.
 
-## Overview
+---
 
-Console platforms (Xbox, PlayStation) have proprietary store and identity APIs. The Cubeage SDK will provide thin wrappers around `@cubeage/sdk-core` that bridge to these platform SDKs.
+## Why Unity?
 
-## Planned SDK Packages
+Console platforms (Xbox GDK, PlayStation, Nintendo Switch) expose their store
+and identity APIs through C++ / C# SDKs. The Cubeage Unity plugin wraps these
+natively and bridges them to the Cubeage backend, giving you:
 
-| Platform | Package | Language |
-|----------|---------|----------|
-| Xbox (GDK) | `@cubeage/sdk-xbox` | C++ / C# |
-| PlayStation | `@cubeage/sdk-ps` | C++ |
+- Platform-native IAP validation (Xbox Commerce, PlayStation Store, Nintendo eShop)
+- Signed purchase receipts forwarded server-side
+- Consistent `IAPResult` return value across all platforms
+
+---
 
 ## Architecture
 
-Console SDKs will follow the same pattern as mobile:
+```
+Your Game (C#)
+  └── CubeageUnitySDK
+        ├── Platform IAP bridge (XBox / PS / Switch native bindings)
+        └── CubeageSDK HTTP client → https://cubeage.com
+```
 
-1. Detect platform at init time
-2. Use platform-native IAP APIs for purchase flow
-3. Pass receipt to `CubeageClient.validateIAP()` for server-side validation
-4. Return `IAPResult` with credited amount
+---
 
-## Temporary Workaround
+## Temporary REST Workaround
 
-Until native console SDKs are available, you can call the backend REST API directly:
+Until you have the Unity SDK integrated, you can call the backend directly.
+
+### Session Init
 
 ```
-POST https://api.cubeage.com/sdk/events
+POST https://cubeage.com/sdk/auth/init
 Content-Type: application/json
 
 {
-  "name": "session_start",
-  "player": {
-    "playerId": "u123",
-    "deviceId": "console-device-id",
-    "sessionId": "session-uuid"
-  }
+  "gameId": 1,
+  "platform": "xbox",
+  "deviceId": "<your-console-device-id>",
+  "appVersion": "1.0.0"
 }
 ```
+
+Response: `{ "sessionId": "...", "createdAt": "..." }`
+
+### Event Tracking
+
+```
+POST https://cubeage.com/sdk/events
+Content-Type: application/json
+
+{
+  "sessionId": "<session-id-from-init>",
+  "gameId": 1,
+  "platform": "xbox",
+  "events": [
+    { "name": "session_start", "timestamp": 1700000000000 },
+    { "name": "level_complete", "properties": { "level": 1 }, "timestamp": 1700000010000 }
+  ]
+}
+```
+
+### IAP Validation
+
+```
+POST https://cubeage.com/sdk/iap/validate
+Content-Type: application/json
+
+{
+  "platform": "xbox",
+  "productId": "gems_1000",
+  "transactionId": "txn_abc",
+  "receipt": "<base64-receipt>",
+  "gameId": 1
+}
+```
+
+---
 
 See `docs/architecture.md` for the full API reference.

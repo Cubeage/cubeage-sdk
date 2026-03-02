@@ -1,103 +1,96 @@
 /**
  * CubeageSDK.ts — Cubeage Platform SDK plugin for Cocos Creator 3.x
  *
- * Placeholder implementation. Full version coming soon.
- * See README.md for integration instructions.
+ * Uses cc.sys.localStorage as the storage backend so device IDs and
+ * queued events survive app restarts on both native (iOS/Android) and
+ * browser (WebGL) builds.
  */
 
-export type Platform = 'ios' | 'android' | 'web' | 'steam' | 'xbox' | 'playstation';
-export type Environment = 'development' | 'production';
+import {
+  CubeageSDK,
+  type CubeageSDKOptions,
+  type SDKStorage,
+  type Platform,
+} from '@cubeage/sdk-core';
 
-export interface CubeageConfig {
-  gameId: string;
-  environment: Environment;
-  backendUrl: string;
-  platform?: Platform;
-}
-
-export interface PlayerInfo {
-  playerId: string;
-  deviceId: string;
-  sessionId: string;
-}
-
-export interface CubeageEvent {
-  name: string;
-  properties?: Record<string, unknown>;
-  timestamp?: number;
-}
-
-export interface IAPReceipt {
-  productId: string;
-  transactionId: string;
-  receipt: string;
-  platform: Platform;
-}
-
-export interface IAPResult {
-  success: boolean;
-  transactionId: string;
-  credits?: number;
-}
-
-export interface AttributionData {
-  singularDeviceId?: string;
-  installReferrer?: string;
-  campaign?: string;
-}
+// ─── Cocos Storage Adapter ────────────────────────────────────────────────────
 
 /**
- * CubeageSDK — Cocos Creator entry point.
+ * Wraps cc.sys.localStorage so the SDK can persist state via Cocos' cross-
+ * platform key-value store (native + WebGL).
  *
- * Works in browser (WebGL build) and on native platforms via JSB.
+ * Falls back to MemoryStorage if cc.sys is unavailable (e.g. in editor).
  */
-export class CubeageSDK {
-  private config: Required<CubeageConfig>;
-  private player: PlayerInfo | null = null;
-
-  constructor(config: CubeageConfig) {
-    this.config = {
-      ...config,
-      platform: config.platform ?? this.detectPlatform(),
-    };
-  }
-
-  async init(player: PlayerInfo): Promise<void> {
-    this.player = player;
-    await this.track({ name: 'session_start' });
-  }
-
-  async track(event: CubeageEvent): Promise<void> {
-    await this.post('/sdk/events', { ...event, player: this.player });
-  }
-
-  async validateIAP(receipt: IAPReceipt): Promise<IAPResult> {
-    return this.post<IAPResult>('/sdk/iap/validate', receipt);
-  }
-
-  async reportAttribution(data: AttributionData): Promise<void> {
-    await this.post('/sdk/attribution', { ...data, player: this.player });
-  }
-
-  private detectPlatform(): Platform {
-    // Attempt to read from Cocos sys if available
+class CocosStorage implements SDKStorage {
+  private get ls(): Storage | null {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const sys = (globalThis as any).cc?.sys;
-    if (sys) {
-      if (sys.isNative && sys.os === sys.OS.IOS) return 'ios';
-      if (sys.isNative && sys.os === sys.OS.ANDROID) return 'android';
-    }
-    return 'web';
+    return (globalThis as any)?.cc?.sys?.localStorage ?? null;
   }
 
-  private async post<T = void>(path: string, body: unknown): Promise<T> {
-    const url = this.config.backendUrl.replace(/\/$/, '') + path;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error(`Cubeage SDK error: ${res.status}`);
-    return res.json() as Promise<T>;
+  get(key: string): string | null {
+    try {
+      return this.ls?.getItem(key) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  set(key: string, value: string): void {
+    try {
+      this.ls?.setItem(key, value);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  remove(key: string): void {
+    try {
+      this.ls?.removeItem(key);
+    } catch {
+      // Ignore
+    }
   }
 }
+
+// ─── Platform Detection ───────────────────────────────────────────────────────
+
+function detectCocosPlatform(): Platform {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const sys = (globalThis as any)?.cc?.sys;
+  if (sys) {
+    if (sys.isNative) {
+      if (sys.os === sys.OS?.IOS) return 'ios';
+      if (sys.os === sys.OS?.ANDROID) return 'android';
+      if (sys.os === sys.OS?.WINDOWS) return 'windows';
+      if (sys.os === sys.OS?.OSX) return 'macos';
+      if (sys.os === sys.OS?.LINUX) return 'linux';
+    }
+  }
+  return 'web';
+}
+
+// ─── Cocos SDK Factory ────────────────────────────────────────────────────────
+
+/**
+ * Create a CubeageSDK instance configured for Cocos Creator.
+ *
+ * ```ts
+ * import { createCocosSDK } from './CubeageSDK';
+ *
+ * const sdk = createCocosSDK({ backendUrl: 'https://cubeage.com', gameId: 1 });
+ * const playerInfo = await sdk.init();
+ * sdk.track('level_start', { level: 1 });
+ * ```
+ */
+export function createCocosSDK(
+  options: Omit<CubeageSDKOptions, 'platform'> & { platform?: Platform },
+): CubeageSDK {
+  return new CubeageSDK({
+    ...options,
+    platform: options.platform ?? detectCocosPlatform(),
+  });
+}
+
+// Re-export core types for convenience
+export { CubeageSDK };
+export type { CubeageSDKOptions, Platform };

@@ -1,46 +1,82 @@
-// Platform
-export type Platform = 'ios' | 'android' | 'web' | 'steam' | 'xbox' | 'playstation';
+export type Platform =
+  | 'ios'
+  | 'android'
+  | 'web'
+  | 'steam'
+  | 'playstation'
+  | 'switch'
+  | 'xbox'
+  | 'windows'
+  | 'macos'
+  | 'linux';
+
 export type Environment = 'development' | 'production';
 
-// SDK Config
-export interface CubeageConfig {
-  gameId: string;
+export interface CubeageSDKOptions {
+  backendUrl: string;
+  gameId: number;
   platform: Platform;
-  environment: Environment;
-  backendUrl: string; // Cubeage Platform API base URL
+  appVersion?: string;
+  sdkVersion?: string;
+  /** Override auto-generated deviceId */
+  deviceId?: string;
+  /** Flush interval in ms (default: 5000) */
+  flushInterval?: number;
+  /** Max events before immediate flush (default: 20) */
+  maxQueueSize?: number;
+  debug?: boolean;
 }
 
-// Player
 export interface PlayerInfo {
   playerId: string;
-  deviceId: string;
   sessionId: string;
+  deviceId: string;
 }
 
-// Events
-export interface CubeageEvent {
+export interface TrackOptions {
   name: string;
   properties?: Record<string, unknown>;
   timestamp?: number;
 }
 
-// IAP
-export interface IAPReceipt {
+export interface IAPValidateParams {
   productId: string;
   transactionId: string;
-  receipt: string; // platform-specific receipt data
-  platform: Platform;
+  /** Platform-specific receipt payload */
+  receipt: string;
+  /** Defaults to SDK platform */
+  platform?: Platform;
+  userId?: number;
 }
 
 export interface IAPResult {
-  success: boolean;
+  valid: boolean;
   transactionId: string;
-  credits?: number;
+  productId: string;
+  purchaseTime?: string | null;
+  error?: string;
 }
 
-// Attribution
-export interface AttributionData {
+export interface AttributionParams {
+  eventName: string;
   singularDeviceId?: string;
-  installReferrer?: string;
-  campaign?: string;
+  revenue?: number;
+  currency?: string;
+  productId?: string;
+  customUserId?: string;
+  appBundle?: string;
+}
+
+export type AdEventType =
+  | 'rewarded_shown'
+  | 'rewarded_completed'
+  | 'rewarded_failed'
+  | 'interstitial_shown'
+  | 'interstitial_closed'
+  | 'banner_shown';
+
+export interface QueuedEvent {
+  name: string;
+  properties?: Record<string, unknown>;
+  timestamp: number;
 }
